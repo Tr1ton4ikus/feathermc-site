@@ -66,7 +66,8 @@ const server = http.createServer(async (request,response) => {
     assert.equal(await page.locator('script[src*="_next"],script[src*="react"],script[src*="framer"]').count(),0);
     assert.equal(analytics.length,0,'Metrica must stay off with no real ID');
     assert(await page.locator('a[href="wiki/"]').count());
-    assert(await page.locator('a[href="https://discord.gg/afb4uxe3GP"]').count());
+    assert.equal(await page.locator('footer.feather-footer a').count(),1);
+    assert.equal(await page.locator('footer.feather-footer a').getAttribute('href'),'https://w4g.ru');
     assert.equal(await page.evaluate(()=>document.getAnimations().filter(a=>!(a instanceof CSSTransition)).length),0,'reduced motion');
     // The same document and its resources work beneath a GitHub project prefix.
     if(!process.env.SITE_URL){

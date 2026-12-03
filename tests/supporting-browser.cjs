@@ -26,8 +26,8 @@ const assert=require('node:assert/strict');
   }
   await page.goto('https://pages.test/');
   assert(await page.evaluate(()=>document.querySelector('.hero-world-link').href.startsWith('https://pages.test/map')));
-  for(const [label,url] of [['design by Epartis','https://t.me/epartis'],['code by rossek2','https://rossek2.ru']])
-   assert.equal(await page.getByRole('link',{name:label,exact:true}).getAttribute('href'),url);
+  assert.equal(await page.getByRole('link',{name:'дизайн by w4g.ru',exact:true}).getAttribute('href'),'https://w4g.ru');
+  assert.equal(await page.locator('footer a').count(),1);
   assert.deepEqual(forbidden,[],'HTTPS documents must not request HTTP iframes');
   await page.route('**/assets/site-config.js*',r=>r.fulfill({contentType:'text/javascript',body:'window.FEATHER_CONFIG={mapProxyUrl:"https://map.test/"};'}));
   await page.route('https://map.test/**',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><title>Map test</title><script>parent.postMessage({type:"feather-map-view",hash:"#world:1:0:2"},"*")</script>'}));
