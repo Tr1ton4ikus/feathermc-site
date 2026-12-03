@@ -46,6 +46,11 @@ jobs:
     if: github.event_name != 'pull_request'
     needs: quality
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -64,6 +69,24 @@ jobs:
         with:
           path: _site
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Wait for Pages artifact to become available
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+        shell: bash
+        run: |
+          for attempt in {1..18}; do
+            if count=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" -f name="$ARTIFACT_NAME" --jq '[.artifacts[] | select(.expired == false)] | length'); then
+              if [[ "$count" == "1" ]]; then
+                echo "Pages artifact is available: $ARTIFACT_NAME"
+                exit 0
+              fi
+            fi
+            echo "Artifact not visible yet (attempt $attempt/18)"
+            sleep 5
+          done
+          echo "::error::Pages artifact $ARTIFACT_NAME did not become available through the Actions API"
+          exit 1
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
