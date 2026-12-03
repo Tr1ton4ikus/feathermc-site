@@ -36,6 +36,11 @@ const server = http.createServer(async (request,response) => {
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`overflow ${width}`);
       assert(await page.locator('.navbar a[href="wiki/"]').isVisible());
       assert(await page.locator('.navbar .server-ip').isVisible());
+      assert(await page.locator('.world-card').evaluate(card=>{
+        const r=card.getBoundingClientRect();
+        const text=card.querySelector('.world-details').getBoundingClientRect();
+        return r.left>=0 && r.right<=innerWidth && text.bottom<=r.bottom+1 && text.top>=r.top-1;
+      }), 'map card layout at '+width);
     }
     await page.setViewportSize({width:1440,height:1000});
     await page.locator('.hero-ip').click();
@@ -45,10 +50,17 @@ const server = http.createServer(async (request,response) => {
     assert.equal(await page.getByRole('button',{name:'Творчество',exact:true}).getAttribute('aria-pressed'),'true');
     await page.getByRole('button',{name:'Приключения',exact:true}).press('Enter');
     assert.equal(await page.locator('.feature-copy h3').textContent(),'Открой больше');
-    await page.locator('.world-preview').click();
-    assert(await page.locator('.world-dialog').isVisible());
-    await page.keyboard.press('Escape');
-    assert(await page.locator('.world-dialog').isHidden());
+    const mapCard=page.locator('a.world-card.hero-world-link');
+    assert.equal(await mapCard.getAttribute('href'),'map/');
+    assert.equal(await page.locator('.world-card button,.world-dialog,.world-corner').count(),0);
+    await mapCard.locator('.world-copy h2').click();
+    await page.waitForURL('**/map/');
+    assert(await page.locator('.map-page').isVisible());
+    await page.goto(base+'/');
+    await mapCard.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForURL('**/map/');
+    await page.goto(base+'/');
     assert(await page.locator('.world-picture img').evaluate(img=>img.complete&&img.naturalWidth>0));
     assert.equal(await page.locator('.navbar a[href="https://feather.trademc.org/"]').count(),1);
     assert.equal(await page.locator('script[src*="_next"],script[src*="react"],script[src*="framer"]').count(),0);
@@ -70,6 +82,9 @@ const server = http.createServer(async (request,response) => {
     await nojs.close();
     const touch=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
     const phone=await touch.newPage();await phone.goto(base+'/');
+    await phone.locator('.world-card .world-copy h2').tap();
+    await phone.waitForURL('**/map/');
+    await phone.goto(base+'/');
     await phone.locator('.navbar a[href="wiki/"]').tap();
     await phone.waitForURL('**/wiki/');await touch.close();
     // Configure a dummy counter only in this isolated, fully intercepted test.
@@ -84,6 +99,6 @@ const server = http.createServer(async (request,response) => {
     await m.locator('.hero-ip').click();
     await metric.close();
     assert.deepEqual(errors,[]);assert.deepEqual(failedLocal,[]);
-    console.log('PASS: vanilla runtime, 10 widths, keyboard/touch navigation, feature switching, clipboard, panorama, reduced motion, no-JS, project-prefix paths, disabled and mocked Metrica');
+    console.log('PASS: vanilla runtime, 10 widths, keyboard/touch navigation, feature switching, clipboard, responsive clickable map, reduced motion, no-JS, project-prefix paths, disabled and mocked Metrica');
   } finally {await browser.close();server.close();}
 })().catch(error=>{console.error(error);server.close();process.exitCode=1;});
