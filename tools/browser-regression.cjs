@@ -34,26 +34,23 @@ const server = http.createServer(async (request,response) => {
       await page.setViewportSize({width,height:900});
       await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`overflow ${width}`);
-      if(width<=760){
-        await page.getByRole('button',{name:'Открыть меню'}).click();
-        assert(await page.locator('#mobile-navigation').isVisible());
-        await page.keyboard.press('Escape');
-        assert(await page.locator('#mobile-navigation').isHidden());
-        assert(await page.locator('.menu-button').evaluate(e=>e===document.activeElement));
-      }
+      assert(await page.locator('.navbar a[href="wiki/"]').isVisible());
+      assert(await page.locator('.navbar .server-ip').isVisible());
     }
     await page.setViewportSize({width:1440,height:1000});
-    await page.locator('.hero-connect .copy-address').click();
-    assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'play.mcfeather.com');
-    await page.getByRole('tab',{name:'Дуэли'}).click();
-    assert(await page.locator('#panel-duels').isVisible());
-    await page.getByRole('tab',{name:'Дуэли'}).press('ArrowLeft');
-    assert(await page.locator('#panel-vanilla').isVisible());
-    await page.getByRole('tab',{name:'Ванилла'}).press('End');
-    assert(await page.getByRole('tab',{name:'Дуэли'}).evaluate(e=>e===document.activeElement));
-    await page.getByRole('tab',{name:'Дуэли'}).press('Home');
-    await page.locator('.faq-item summary').nth(1).click();
-    assert(await page.locator('.faq-item').nth(1).evaluate(e=>e.open));
+    await page.locator('.hero-ip').click();
+    assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'ru.mcfeather.com');
+    await page.getByRole('button',{name:'Творчество',exact:true}).click();
+    assert.equal(await page.locator('.feature-copy h3').textContent(),'Строй по-своему');
+    assert.equal(await page.getByRole('button',{name:'Творчество',exact:true}).getAttribute('aria-pressed'),'true');
+    await page.getByRole('button',{name:'Приключения',exact:true}).press('Enter');
+    assert.equal(await page.locator('.feature-copy h3').textContent(),'Открой больше');
+    await page.locator('.world-preview').click();
+    assert(await page.locator('.world-dialog').isVisible());
+    await page.keyboard.press('Escape');
+    assert(await page.locator('.world-dialog').isHidden());
+    assert(await page.locator('.world-picture img').evaluate(img=>img.complete&&img.naturalWidth>0));
+    assert.equal(await page.locator('.navbar a[href="https://feather.trademc.org/"]').count(),1);
     assert.equal(await page.locator('script[src*="_next"],script[src*="react"],script[src*="framer"]').count(),0);
     assert.equal(analytics.length,0,'Metrica must stay off with no real ID');
     assert(await page.locator('a[href="wiki/"]').count());
@@ -68,13 +65,12 @@ const server = http.createServer(async (request,response) => {
     }
     const nojs=await browser.newContext({javaScriptEnabled:false});
     const plain=await nojs.newPage();await plain.goto(base+'/');
-    assert(await plain.locator('.hero-copy').isVisible());
-    assert(await plain.locator('#panel-duels').isVisible());
+    assert(await plain.locator('.hero-brand').isVisible());
+    assert(await plain.locator('.world-picture img').isVisible()); assert(await plain.locator('a.hero-world-link').isVisible());
     await nojs.close();
     const touch=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
     const phone=await touch.newPage();await phone.goto(base+'/');
-    await phone.getByRole('button',{name:'Открыть меню'}).tap();
-    await phone.locator('#mobile-navigation a[href="wiki/"]').tap();
+    await phone.locator('.navbar a[href="wiki/"]').tap();
     await phone.waitForURL('**/wiki/');await touch.close();
     // Configure a dummy counter only in this isolated, fully intercepted test.
     const metric=await browser.newContext();
@@ -85,9 +81,9 @@ const server = http.createServer(async (request,response) => {
     const queued=await m.evaluate(()=>window.ym.a.map(args=>Array.from(args)));
     assert.equal(queued.filter(args=>args[1]==='init').length,1);
     assert.equal(loads,1);
-    await m.locator('.hero-connect .copy-address').click();
+    await m.locator('.hero-ip').click();
     await metric.close();
     assert.deepEqual(errors,[]);assert.deepEqual(failedLocal,[]);
-    console.log('PASS: vanilla runtime, 10 widths, keyboard/touch menu, tabs, clipboard, FAQ, reduced motion, no-JS, project-prefix paths, disabled and mocked Metrica');
+    console.log('PASS: vanilla runtime, 10 widths, keyboard/touch navigation, feature switching, clipboard, panorama, reduced motion, no-JS, project-prefix paths, disabled and mocked Metrica');
   } finally {await browser.close();server.close();}
 })().catch(error=>{console.error(error);server.close();process.exitCode=1;});
