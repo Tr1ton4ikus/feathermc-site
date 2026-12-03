@@ -15,26 +15,27 @@ const assert=require('node:assert/strict');
   });
   await page.goto('http://copy.test/');
   assert.equal(await page.evaluate(()=>isSecureContext),false);
-  for(const selector of ['.hero-connect .copy-address','.start-intro .copy-address']){
+  for(const selector of ['.hero-ip','.navbar .server-ip']){
    await reader.bringToFront();await reader.evaluate(()=>navigator.clipboard.writeText('before-copy'));
    await page.bringToFront();await page.locator(selector).tap();
-   assert((await page.locator(selector+' .copy-value').textContent()).includes('Скопировано!'));
-   await reader.bringToFront();assert.equal(await reader.evaluate(()=>navigator.clipboard.readText()),'play.mcfeather.com');
+   assert.equal(await page.locator(selector).getAttribute('data-copied'),'true');
+   await reader.bringToFront();assert.equal(await reader.evaluate(()=>navigator.clipboard.readText()),'ru.mcfeather.com');
   }
   // A denied modern API falls back too; no false success when both are denied.
   await page.goto(base+'/');
   await page.evaluate(()=>{navigator.clipboard.writeText=()=>Promise.reject(new DOMException('denied','NotAllowedError'));});
-  await page.locator('.hero-connect .copy-address').tap();
+  await page.locator('.hero-ip').tap();
   assert((await page.locator('.hero-connect .copy-value').textContent()).includes('Скопировано!'));
-  await reader.bringToFront();assert.equal(await reader.evaluate(()=>navigator.clipboard.readText()),'play.mcfeather.com');
+  await reader.bringToFront();assert.equal(await reader.evaluate(()=>navigator.clipboard.readText()),'ru.mcfeather.com');
   await page.bringToFront();await page.evaluate(()=>{document.execCommand=()=>false;});
-  await page.locator('.start-intro .copy-address').tap();
-  const dialog=page.locator('.copy-dialog');assert(await dialog.isVisible());
-  assert.equal(await dialog.locator('input').inputValue(),'play.mcfeather.com');
-  assert.equal(await dialog.locator('input').evaluate(e=>e.selectionEnd-e.selectionStart),18);
-  await dialog.getByRole('button',{name:'Готово'}).tap();assert(await dialog.isHidden());
-  assert(await page.locator('.start-intro .copy-address').evaluate(e=>e===document.activeElement));
+  const prompt = page.waitForEvent('dialog').then(async dialog=>{
+    assert.equal(dialog.type(),'prompt');
+    assert.equal(dialog.defaultValue(),'ru.mcfeather.com');
+    await dialog.dismiss();
+  });
+  await page.locator('.navbar .server-ip').tap(); await prompt;
+  assert.equal(await page.locator('.ip-status').textContent(),'Не удалось скопировать IP автоматически.');
   assert.deepEqual(errors,[]);await page.unrouteAll({behavior:'wait'});await context.close();
-  console.log('PASS: mobile taps copy real clipboard on HTTP, both visible address buttons, denied modern API fallback, manual selection dialog and focus return');
+  console.log('PASS: mobile taps copy real clipboard on HTTP, both visible address buttons, denied modern API fallback, manual copy prompt');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
