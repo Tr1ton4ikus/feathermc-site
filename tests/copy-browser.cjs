@@ -18,14 +18,15 @@ const assert=require('node:assert/strict');
   for(const selector of ['.hero-ip','.navbar .server-ip']){
    await reader.bringToFront();await reader.evaluate(()=>navigator.clipboard.writeText('before-copy'));
    await page.bringToFront();await page.locator(selector).tap();
-   assert.equal(await page.locator(selector).getAttribute('data-copied'),'true');
+   await page.locator(selector+'[data-copied="true"]').waitFor({state:'visible'});
    await reader.bringToFront();assert.equal(await reader.evaluate(()=>navigator.clipboard.readText()),'ru.mcfeather.com');
   }
   // A denied modern API falls back too; no false success when both are denied.
   await page.goto(base+'/');
   await page.evaluate(()=>{navigator.clipboard.writeText=()=>Promise.reject(new DOMException('denied','NotAllowedError'));});
   await page.locator('.hero-ip').tap();
-  assert((await page.locator('.hero-connect .copy-value').textContent()).includes('Скопировано!'));
+  await page.locator('.hero-ip[data-copied="true"]').waitFor({state:'visible'});
+  assert.equal(await page.locator('.ip-status').textContent(),'IP скопирован!');
   await reader.bringToFront();assert.equal(await reader.evaluate(()=>navigator.clipboard.readText()),'ru.mcfeather.com');
   await page.bringToFront();await page.evaluate(()=>{document.execCommand=()=>false;});
   const prompt = page.waitForEvent('dialog').then(async dialog=>{
