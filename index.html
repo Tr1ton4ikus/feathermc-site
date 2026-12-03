@@ -4,7 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#100603">
-<title></title>
+<title>Feather — Minecraft-сервер с бесплатным входом</title>
+<meta name="description" content="Feather (Фезер) — Minecraft-сервер с бесплатным входом. Играй с друзьями, строй, исследуй мир и узнавай о механиках сервера в FeatherWiki.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://mcfeather.com/">
+<link rel="icon" href="assets/feather/feather-logo.png" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mcfeather.com/">
+<meta property="og:title" content="Feather — Minecraft-сервер с бесплатным входом">
+<meta property="og:description" content="Твой мир - твои правила. Присоединяйся к Feather.">
+<meta property="og:image" content="https://mcfeather.com/assets/feather/feather-world-figma.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Feather — Minecraft-сервер с бесплатным входом">
+<meta name="twitter:image" content="https://mcfeather.com/assets/feather/feather-world-figma.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://mcfeather.com/#organization","name":"Feather","url":"https://mcfeather.com/","logo":"https://mcfeather.com/assets/feather/feather-logo.png","sameAs":["https://discord.gg/afb4uxe3GP"]},{"@type":"WebSite","@id":"https://mcfeather.com/#website","name":"Feather","alternateName":["Фезер","FeatherMC","Фезер Майнкрафт"],"url":"https://mcfeather.com/","inLanguage":"ru-RU","publisher":{"@id":"https://mcfeather.com/#organization"}}]}</script>
+<script defer src="assets/site-config.js?v=map-https-1"></script>
+<script defer src="assets/analytics.js"></script>
+<script>
+(function(){
+const hash=location.hash.slice(1);
+if(hash==='map'){location.replace(new URL('map/'+location.search,location.href));return;}
+if(hash==='wiki'||hash.startsWith('wiki/')){
+const known=new Set(['torgovlya-s-zhitelyami','komandy-servera','instrumenty-i-ustroistva','cepi-i-redstoun','fermerstvo-i-napitki','shpalernye-kultury','napitki','drugie-mekhaniki','ekonomika-i-klany','klany','obshenie-i-profil','golosovoi-chat','futbol','morozhenoe','sigarety-i-keis','zashita-i-bezopasnost']);
+const id=hash.slice(5);
+location.replace(new URL('wiki/'+(known.has(id)?id+'/':'')+location.search,location.href));
+}
+if(hash==='shop')location.replace('https://feather.trademc.org/');
+})();
+</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&display=swap">
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#090402}
@@ -142,6 +169,7 @@ body{display:flex;flex-direction:column}
 @media(max-width:640px){.hero{min-height:0;padding-bottom:24px}.world-section{padding:0 20px 30px}.world-picture{aspect-ratio:16/8}.world-details{align-items:flex-start;flex-direction:column;gap:18px}.world-open{width:100%}.world-corner{display:none!important}.world-copy p{font-size:13px}.world-heading{margin-bottom:13px}}
 @media(prefers-reduced-motion:reduce){.world-section *{animation:none!important;transition:none!important}.world-picture img{transform:none}}
 
+ .world-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;min-width:0}.world-open{text-decoration:none}.world-preview{background:rgba(255,255,255,.025);border-color:rgba(255,190,115,.15);color:#cbb6a5}.feather-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;margin:0 clamp(16px,2.6vw,48px) 24px;padding:15px 2px;border-top:1px solid rgba(255,190,115,.13);font-size:12px}.footer-links,.footer-credits{display:flex;flex-wrap:wrap;gap:14px}.feather-footer a{color:#cbb6a5;text-decoration:none}.feather-footer a:hover{color:#ffdcab}.footer-credits a{color:#a58d7c}.feather-footer a:focus-visible{outline:2px solid #ffc16d;outline-offset:3px}@media(max-width:640px){.world-actions{width:100%;justify-content:stretch}.world-actions .world-open{width:100%}} 
 </style>
 </head>
 <body>
@@ -186,8 +214,8 @@ body{display:flex;flex-direction:column}
 <nav class="navbar" aria-label="Основная навигация">
   <div class="navbar-links">
     <a href="./" aria-current="page"><i data-lucide="house" aria-hidden="true"></i><span>Главная</span></a>
-    <a href="#wiki"><i data-lucide="book-open" aria-hidden="true"></i><span>Вики</span></a>
-    <a href="#shop"><i data-lucide="shopping-cart" aria-hidden="true"></i><span>Магазин</span></a>
+    <a href="wiki/"><i data-lucide="book-open" aria-hidden="true"></i><span>Вики</span></a>
+    <a href="https://feather.trademc.org/"><i data-lucide="shopping-cart" aria-hidden="true"></i><span>Магазин</span></a>
   </div>
   <button class="server-ip" type="button" title="Скопировать IP сервера" aria-label="Скопировать ru.mcfeather.com">
     <span>ru.mcfeather.com</span>
@@ -242,7 +270,8 @@ body{display:flex;flex-direction:column}
     </div>
     <div class="world-details">
       <div class="world-copy"><h3>Мир за горизонтом</h3><p>Найди своё место в мире Feather. Исследуй новые территории, выбирай место для дома и прокладывай собственный путь. На иллюстрации - атмосфера нашего мира.</p></div>
-      <button class="world-open" type="button" aria-haspopup="dialog">Рассмотреть панораму <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
+      <div class="world-actions"><a class="world-open hero-world-link" href="map/" data-feather-map>Открыть карту <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+      <button class="world-open world-preview" type="button" aria-haspopup="dialog">Рассмотреть панораму <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button></div>
     </div>
   </article>
 </section>
@@ -251,6 +280,7 @@ body{display:flex;flex-direction:column}
   <img alt="Панорама заката в мире Minecraft" width="2048" height="682">
 </dialog>
 </main>
+<footer class="feather-footer"><div class="footer-links"><a href="./">Главная</a><a href="wiki/">Вики</a><a href="map/">Карта мира</a><a href="https://feather.trademc.org/">Магазин</a><a href="https://discord.gg/afb4uxe3GP">Discord · Поддержка</a></div><div class="footer-credits"><a href="https://t.me/epartis">design by Epartis</a><a href="https://rossek2.ru">code by rossek2</a></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <script>
 if(window.lucide) lucide.createIcons();
@@ -333,6 +363,7 @@ async function copyServerIp(event){
       ipButton.classList.add('copy-pulse');
     }
     ipStatus.textContent = 'IP скопирован!';
+    document.dispatchEvent(new CustomEvent('feather:copied'))
     clearTimeout(ipTimer);
     ipTimer = setTimeout(() => {
       ipButtons.forEach(button => {
@@ -375,7 +406,7 @@ window.addEventListener('scroll',queueWorldParallax,{passive:true});
 window.addEventListener('resize',queueWorldParallax,{passive:true});
 queueWorldParallax();
 const worldDialog=document.querySelector('.world-dialog');
-const worldOpen=document.querySelector('.world-open');
+const worldOpen=document.querySelector('.world-preview');
 worldOpen.addEventListener('click',()=>{
   worldDialog.querySelector('img').src=worldPicture.querySelector('img').src;
   if(typeof worldDialog.showModal==='function')worldDialog.showModal();
