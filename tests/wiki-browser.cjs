@@ -41,10 +41,21 @@ const assert = require('node:assert/strict');
    const before=panel.getBoundingClientRect().left;
    const closing=!panel.hidden && panel.inert;
    button.click();const after=panel.getBoundingClientRect().left;
-   await new Promise(resolve=>setTimeout(resolve,320));
-   return {closing,jump:Math.abs(after-before),settled:!panel.hidden && !panel.inert && panel.getAnimations().length===0};
+   return {closing,jump:Math.abs(after-before)};
  });
- assert(continuity.closing);assert(continuity.jump<2);assert(continuity.settled);
+ assert(continuity.closing);assert(continuity.jump<2);
+ // A 280ms compositor animation may finish later than a fixed wall-clock
+ // delay under CI load. Verify its actual settled state, not a timer.
+ await page.waitForFunction(()=>{
+   const panel=document.getElementById('wikiSidebar');
+   const button=document.querySelector('.wiki-sidebar-toggle');
+   const main=document.getElementById('mainContent');
+   return button.getAttribute('aria-expanded')==='true' &&
+     !panel.hidden && !panel.inert && !main.inert &&
+     panel.getAnimations().length===0 && main.getAnimations().length===0 &&
+     getComputedStyle(panel).transform==='none' &&
+     getComputedStyle(main).transform==='none';
+ },null,{timeout:5000});
  // Drawer reversal, phone focus containment and Escape must work during animation.
  await page.setViewportSize({width:390,height:844});
  const toggle=page.locator('.wiki-sidebar-toggle');
